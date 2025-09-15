@@ -1,0 +1,74 @@
+import pandas as pd
+import numpy as np
+
+# Read STEM courses from text file
+def read_stem_courses_from_file(file_path):
+    try:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            stem_courses_list = [line.strip() for line in file if line.strip()]
+        return stem_courses_list
+    except FileNotFoundError:
+        print(f"Error: File '{file_path}' not found.")
+        return []
+    except Exception as e:
+        print(f"An error occurred: {e}")
+        return []
+
+# Load your main DataFrame with course contents
+# Replace this with your actual data loading
+# main_df = pd.read_csv('your_courses_data.csv')
+
+# Example main DataFrame structure (with multiple entries per course)
+main_df = df.rename(columns={'book_title': 'course_title',   'completion': 'course_content'})   
+
+# Read STEM courses from file
+stem_courses_list = read_stem_courses_from_file('filebook')
+
+if stem_courses_list:
+    print(f"Found {len(stem_courses_list)} STEM courses in the list")
+    
+    # Create a list to store all the sampled content
+    all_sampled_content = []
+    
+    # For each course in the STEM list, get 2 content samples
+    for course_title in stem_courses_list:
+        # Find all content entries for this specific course
+        course_content = main_df[main_df['course_title'] == course_title]
+        
+        if len(course_content) > 0:
+            print(f"Found {len(course_content)} content samples for: {course_title}")
+            
+            # Sample 2 content entries (or all if less than 2 available)
+            n_samples = min(2, len(course_content))
+            sampled_content = course_content.sample(n=n_samples, random_state=42)
+            
+            # Add to our results
+            all_sampled_content.append(sampled_content)
+        else:
+            print(f"Warning: No content found for course: {course_title}")
+    
+    # Combine all sampled content into one DataFrame
+    if all_sampled_content:
+        result_df = pd.concat(all_sampled_content, ignore_index=True)
+        
+        print(f"\n=== FINAL RESULT ===")
+        print(f"Total content samples retrieved: {len(result_df)}")
+        print(f"Number of courses with content: {result_df['course_title'].nunique()}")
+        
+        # Display the results
+        print("\nSampled content for each course:")
+        for course in result_df['course_title'].unique():
+            course_samples = result_df[result_df['course_title'] == course]
+            print(f"\n{course}:")
+            for idx, row in course_samples.iterrows():
+                print(f"  - Sample: {row['course_content'][:100]}...")  # Show first 100 chars
+        
+        # Save to CSV if needed
+        result_df.to_csv('./stem_courses_content_samples.csv', index=False)
+        print(f"\nResults saved to 'stem_courses_content_samples.csv'")
+        
+    else:
+        print("No content samples were found for any STEM courses.")
+        
+else:
+    print("No STEM courses were loaded from the file.")

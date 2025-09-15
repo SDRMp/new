@@ -1,0 +1,17 @@
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model_name = "Qwen/Qwen2.5-7B-Instruct"
+
+# Load tokenizer
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+# Load model (this will download it the first time)
+model = AutoModelForCausalLM.from_pretrained(
+    model_name,
+    device_map="auto",   # automatically places layers on GPU(s) / CPU
+    torch_dtype="auto"   # uses best available precision
+)
+save_path = "Qwen2.5-7B-Instruct"
+
+tokenizer.save_pretrained(save_path)
+model.save_pretrained(save_path)
